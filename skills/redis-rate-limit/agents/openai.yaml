@@ -1,0 +1,4 @@
+interface:
+  display_name: "Redis Rate Limit"
+  short_description: "Redis token bucket rate limiting"
+  default_prompt: "Use $redis-rate-limit to implement or review Redis token bucket limits for research-task creation."

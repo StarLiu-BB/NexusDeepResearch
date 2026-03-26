@@ -1,0 +1,141 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  color-scheme: dark;
+  font-family:
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Source Han Sans SC",
+    "Microsoft YaHei",
+    sans-serif;
+  --bg-canvas: #05070b;
+  --bg-deep: #0b0f14;
+  --bg-panel: rgba(14, 19, 26, 0.88);
+  --bg-panel-soft: rgba(18, 24, 32, 0.7);
+  --bg-panel-muted: rgba(10, 14, 20, 0.58);
+  --bg-card: rgba(19, 26, 35, 0.78);
+  --line-soft: rgba(189, 209, 227, 0.11);
+  --line-strong: rgba(208, 228, 246, 0.18);
+  --line-accent: rgba(146, 197, 228, 0.34);
+  --text-0: #eef4fb;
+  --text-1: rgba(226, 235, 246, 0.84);
+  --text-2: rgba(177, 190, 206, 0.72);
+  --text-3: rgba(139, 151, 165, 0.68);
+  --accent-0: #8fb8d8;
+  --accent-1: #b8d4e7;
+  --accent-2: #dcebf6;
+  --success-0: #92cbb8;
+  --warning-0: #c5b17e;
+  --danger-0: #d09999;
+  --shadow-soft: 0 26px 80px rgba(0, 0, 0, 0.32);
+  --shadow-panel: 0 28px 88px rgba(1, 4, 8, 0.42);
+  --radius-xl: 2rem;
+  --radius-lg: 1.45rem;
+  --radius-md: 1rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background:
+    radial-gradient(circle at 16% 18%, rgba(91, 125, 157, 0.16), transparent 22%),
+    radial-gradient(circle at 82% 14%, rgba(120, 145, 173, 0.1), transparent 18%),
+    radial-gradient(circle at 50% -4%, rgba(152, 196, 228, 0.08), transparent 26%),
+    linear-gradient(180deg, #090d13 0%, #06080d 46%, #030406 100%);
+  color: var(--text-0);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(circle at center, black 26%, transparent 84%);
+  opacity: 0.34;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(221, 237, 248, 0.06), transparent 28%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 30%);
+  opacity: 0.9;
+}
+
+::selection {
+  background: rgba(168, 201, 225, 0.26);
+  color: var(--text-0);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.font-display {
+  font-family: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", sans-serif;
+}
+
+.app-page {
+  position: relative;
+  overflow: clip;
+}
+
+.glass-panel {
+  background:
+    linear-gradient(180deg, rgba(18, 24, 31, 0.84), rgba(9, 13, 19, 0.8)),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.02), transparent 42%);
+  border: 1px solid var(--line-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.018),
+    var(--shadow-panel);
+  backdrop-filter: blur(18px);
+}

@@ -1,0 +1,670 @@
+.page {
+  min-height: 100vh;
+  padding: 1rem 1rem 1.6rem;
+}
+
+.sceneLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.topbar,
+.workspaceShell {
+  position: relative;
+  z-index: 1;
+  width: min(1580px, 100%);
+  margin: 0 auto;
+}
+
+.topbar {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 280px;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.45rem 0 1rem;
+}
+
+.topbarBrand {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.kicker,
+.sectionMeta,
+.timelineType,
+.scopeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: "IBM Plex Sans", "PingFang SC", sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+}
+
+.topbarTitle,
+.reportTitle,
+.historyTopic {
+  margin: 0;
+  letter-spacing: -0.045em;
+}
+
+.topbarTitle {
+  font-size: clamp(2.2rem, 3.6vw, 3.35rem);
+  line-height: 1.04;
+}
+
+.topbarCenter {
+  display: flex;
+  justify-content: center;
+}
+
+.sessionBadge {
+  width: min(100%, 560px);
+  min-height: 56px;
+  padding: 0 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 233, 244, 0.11);
+  background:
+    linear-gradient(180deg, rgba(21, 28, 38, 0.84), rgba(11, 16, 23, 0.8)),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.03), transparent 42%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 18px 60px rgba(0, 0, 0, 0.28);
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbarActions,
+.reportMeta,
+.historyHeader,
+.historyMeta,
+.sectionHeader,
+.progressHead {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.topbarActions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.topbarBadge,
+.topbarLink,
+.statusPill,
+.scopeChip {
+  min-height: 34px;
+  padding: 0 0.9rem;
+  font-size: 0.82rem;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 233, 244, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-1);
+}
+
+.topbarLink,
+.secondaryAction,
+.primaryAction,
+.historyItem {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.topbarLink:hover,
+.secondaryAction:hover,
+.primaryAction:hover,
+.historyItem:hover {
+  transform: translateY(-1px);
+}
+
+.topbarLink:hover,
+.secondaryAction:hover,
+.historyItem:hover {
+  border-color: rgba(177, 205, 228, 0.18);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.workspaceShell {
+  display: grid;
+  grid-template-columns: 296px minmax(0, 1fr) 332px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.controlSidebar,
+.activitySidebar {
+  position: sticky;
+  top: 1rem;
+}
+
+.reportColumn {
+  min-width: 0;
+}
+
+.sidebarPanel,
+.reportCanvas {
+  border-radius: 30px;
+  border: 1px solid rgba(220, 233, 244, 0.08);
+  background:
+    linear-gradient(180deg, rgba(15, 20, 28, 0.9), rgba(8, 12, 18, 0.86)),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.03), transparent 42%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 72px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(16px);
+}
+
+.sidebarPanel {
+  padding: 1.05rem 1.1rem;
+}
+
+.sidebarSection {
+  display: grid;
+  gap: 0.72rem;
+  padding: 1rem 0;
+}
+
+.sidebarSection + .sidebarSection {
+  border-top: 1px solid rgba(220, 233, 244, 0.07);
+}
+
+.fieldLabel {
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+
+.textInput,
+.textArea,
+.uploadField {
+  width: 100%;
+  border-radius: 18px;
+  border: 1px solid rgba(220, 233, 244, 0.09);
+  background: rgba(7, 10, 15, 0.7);
+  color: var(--text-0);
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.textInput,
+.textArea {
+  padding: 0.92rem 1rem;
+}
+
+.textInput:focus,
+.textArea:focus,
+.uploadField:focus-within {
+  outline: 0;
+  border-color: rgba(177, 205, 228, 0.24);
+  background: rgba(10, 14, 20, 0.92);
+  box-shadow: 0 0 0 4px rgba(157, 186, 208, 0.06);
+}
+
+.textArea {
+  min-height: 172px;
+  resize: vertical;
+  line-height: 1.8;
+}
+
+.uploadField {
+  position: relative;
+  min-height: 72px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  border-style: dashed;
+  overflow: hidden;
+}
+
+.uploadField input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.secondaryAction,
+.primaryAction {
+  min-height: 46px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.secondaryAction {
+  border: 1px solid rgba(220, 233, 244, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-0);
+}
+
+.primaryAction {
+  border: 0;
+  background: linear-gradient(180deg, #dce6ee 0%, #aebdc9 100%);
+  color: #091018;
+  box-shadow: 0 10px 32px rgba(170, 190, 206, 0.18);
+}
+
+.messageText,
+.mutedHint,
+.emptyState,
+.timelineMeta,
+.historyMeta,
+.alertBox p,
+.phaseItem p {
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.78;
+}
+
+.messageText {
+  margin-top: 0.1rem;
+}
+
+.reportCanvas {
+  min-height: calc(100vh - 112px);
+  padding: 1.15rem;
+}
+
+.reportHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.reportTitle {
+  margin-top: 0.55rem;
+  font-size: clamp(2rem, 3vw, 3.2rem);
+  line-height: 1.03;
+  max-width: 18ch;
+}
+
+.reportMeta {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.statusPill {
+  font-family: "IBM Plex Sans", "PingFang SC", sans-serif;
+  font-size: 0.8rem;
+}
+
+.statusPill[data-tone="muted"] {
+  color: var(--text-2);
+}
+
+.statusPill[data-tone="active"] {
+  color: var(--accent-1);
+  background: rgba(184, 212, 231, 0.08);
+}
+
+.statusPill[data-tone="success"] {
+  color: var(--success-0);
+  background: rgba(146, 203, 184, 0.1);
+}
+
+.statusPill[data-tone="danger"] {
+  color: var(--danger-0);
+  background: rgba(208, 153, 153, 0.1);
+}
+
+.progressBlock {
+  margin-top: 1rem;
+  padding: 1rem 1.05rem 1.05rem;
+  border-radius: 24px;
+  border: 1px solid rgba(220, 233, 244, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.progressHead {
+  justify-content: space-between;
+}
+
+.progressText {
+  color: var(--text-2);
+}
+
+.progressTrack {
+  height: 8px;
+  margin-top: 0.85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f1f6fb 0%, #a8bfd1 48%, rgba(134, 169, 194, 0.24) 100%);
+  box-shadow: 0 0 28px rgba(205, 223, 237, 0.18);
+}
+
+.reportBody {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  align-content: start;
+}
+
+.alertBox,
+.reportArticle,
+.reportPlaceholder {
+  width: min(100%, 900px);
+  margin: 0 auto;
+}
+
+.alertBox {
+  padding: 1rem 1.1rem;
+  border-radius: 24px;
+  border: 1px solid rgba(208, 153, 153, 0.18);
+  background: rgba(161, 103, 103, 0.12);
+}
+
+.reportArticle,
+.reportPlaceholder {
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, rgba(243, 247, 250, 0.98), rgba(229, 236, 241, 0.96)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42), transparent 52%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 18px 50px rgba(0, 0, 0, 0.16);
+  color: #12202d;
+}
+
+.reportArticle {
+  padding: clamp(1.8rem, 2vw, 2.9rem) clamp(1.45rem, 2.5vw, 3rem);
+}
+
+.reportArticle :global(h2) {
+  margin: 0;
+  font-family: "IBM Plex Sans", "PingFang SC", sans-serif;
+  font-size: 1.45rem;
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+  color: #101d29;
+}
+
+.reportArticle :global(h2:not(:first-child)) {
+  margin-top: 2rem;
+}
+
+.reportArticle :global(p),
+.reportArticle :global(li) {
+  margin: 0.85rem 0 0;
+  color: rgba(29, 43, 55, 0.9);
+  line-height: 1.9;
+}
+
+.reportArticle :global(ul),
+.reportArticle :global(ol) {
+  padding-left: 1.3rem;
+  margin-top: 0.9rem;
+}
+
+.reportArticle :global(strong) {
+  color: #101d29;
+}
+
+.reportArticle :global(code) {
+  padding: 0.15rem 0.38rem;
+  border-radius: 0.45rem;
+  background: rgba(18, 32, 45, 0.07);
+  color: #173753;
+  font-family: "IBM Plex Sans", monospace;
+  font-size: 0.94em;
+}
+
+.reportArticle :global(pre) {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: rgba(17, 30, 41, 0.06);
+  overflow: auto;
+}
+
+.reportArticle :global(pre code) {
+  padding: 0;
+  background: transparent;
+}
+
+.reportArticle :global(blockquote) {
+  margin: 1.1rem 0 0;
+  padding-left: 0.95rem;
+  border-left: 2px solid rgba(21, 47, 71, 0.16);
+  color: rgba(37, 52, 65, 0.78);
+}
+
+.reportPlaceholder {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.2rem;
+}
+
+.placeholderSection {
+  min-height: 170px;
+  padding: 1.05rem 1.1rem;
+  border-radius: 22px;
+  border: 1px solid rgba(17, 30, 41, 0.08);
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.placeholderSection p {
+  margin: 0.7rem 0 0;
+  line-height: 1.88;
+  color: rgba(33, 48, 61, 0.82);
+}
+
+.placeholderTitle {
+  display: inline-flex;
+  font-family: "IBM Plex Sans", "PingFang SC", sans-serif;
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  color: rgba(16, 29, 41, 0.72);
+}
+
+.sectionHeader,
+.historyHeader,
+.historyMeta {
+  justify-content: space-between;
+}
+
+.phaseList,
+.timelineList,
+.outlineList,
+.historyList,
+.scopeChips {
+  display: grid;
+}
+
+.phaseList,
+.timelineList,
+.outlineList,
+.historyList {
+  gap: 0.4rem;
+}
+
+.scopeChips {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.55rem;
+}
+
+.scopeChip {
+  justify-content: center;
+  padding-inline: 0.65rem;
+}
+
+.phaseItem,
+.timelineItem,
+.outlineItem {
+  border-top: 1px solid rgba(220, 233, 244, 0.07);
+}
+
+.phaseItem {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 0.8rem;
+  padding: 0.95rem 0.15rem;
+}
+
+.phaseItem strong,
+.timelineMessage {
+  color: var(--text-0);
+  line-height: 1.72;
+}
+
+.phaseItem[data-active="true"] {
+  margin-inline: -0.35rem;
+  padding-inline: 0.5rem;
+  border-top-color: transparent;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.phaseIndex {
+  color: var(--accent-1);
+  font-family: "IBM Plex Sans", "PingFang SC", sans-serif;
+}
+
+.timelineItem {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 0.8rem;
+  padding: 0.95rem 0;
+}
+
+.timelineType {
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 233, 244, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.timelineMeta {
+  margin-top: 0.45rem;
+  font-size: 0.84rem;
+}
+
+.outlineItem {
+  padding: 0.9rem 0;
+  color: var(--text-1);
+  line-height: 1.7;
+}
+
+.historyItem {
+  width: 100%;
+  text-align: left;
+  padding: 1rem;
+  border-radius: 20px;
+  border: 1px solid rgba(220, 233, 244, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.historyTopic {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text-0);
+}
+
+.historyDate {
+  color: var(--text-3);
+  font-size: 0.84rem;
+}
+
+.emptyState {
+  padding: 0.95rem 0;
+}
+
+@media (max-width: 1420px) {
+  .workspaceShell {
+    grid-template-columns: 280px minmax(0, 1fr) 308px;
+  }
+}
+
+@media (max-width: 1220px) {
+  .topbar {
+    grid-template-columns: 1fr;
+    align-items: flex-start;
+  }
+
+  .topbarCenter,
+  .topbarActions {
+    justify-content: flex-start;
+  }
+
+  .workspaceShell {
+    grid-template-columns: 1fr;
+  }
+
+  .controlSidebar,
+  .activitySidebar {
+    position: static;
+  }
+
+  .reportCanvas {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .page {
+    padding-inline: 0.75rem;
+  }
+
+  .sidebarPanel,
+  .reportCanvas {
+    padding: 1rem;
+    border-radius: 24px;
+  }
+
+  .reportHeader,
+  .reportMeta,
+  .progressHead,
+  .sectionHeader,
+  .historyHeader,
+  .historyMeta,
+  .topbarActions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .reportPlaceholder {
+    grid-template-columns: 1fr;
+  }
+
+  .reportArticle,
+  .reportPlaceholder {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sceneLayer {
+    opacity: 0.1;
+  }
+
+  .topbarLink,
+  .secondaryAction,
+  .primaryAction,
+  .historyItem {
+    transition: none;
+  }
+}

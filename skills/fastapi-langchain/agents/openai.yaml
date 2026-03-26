@@ -1,0 +1,4 @@
+interface:
+  display_name: "FastAPI + LangChain"
+  short_description: "FastAPI AI service patterns"
+  default_prompt: "Use $fastapi-langchain to implement or review the Python AI microservice for Nexus DeepResearch."

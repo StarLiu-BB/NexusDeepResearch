@@ -1,0 +1,5 @@
+target/*.jar.original
+target/surefire-reports
+target/test-classes
+src/test
+.DS_Store

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Milvus Vector DB"
+  short_description: "Milvus vector schema and search patterns"
+  default_prompt: "Use $milvus-vector-db to design or review Milvus schema, indexing, and retrieval for Nexus DeepResearch."

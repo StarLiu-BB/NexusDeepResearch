@@ -1,0 +1,4 @@
+interface:
+  display_name: "SSE + Async Spring"
+  short_description: "Spring async SSE lifecycle patterns"
+  default_prompt: "Use $sse-async-spring to implement or review async task execution and SSE progress streaming."

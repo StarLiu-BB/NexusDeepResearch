@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spring Boot + LangChain4j"
+  short_description: "Spring Boot and LangChain4j patterns"
+  default_prompt: "Use $spring-boot-langchain4j to implement or review LangChain4j agent wiring for Nexus DeepResearch."

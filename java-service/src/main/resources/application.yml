@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://${APP_MYSQL_HOST:${MYSQL_HOST:localhost}}:${APP_MYSQL_PORT:${MYSQL_PORT:3306}}/nexus_research?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+    username: ${APP_MYSQL_USERNAME:${MYSQL_USERNAME:nexus}}
+    password: ${APP_MYSQL_PASSWORD:${MYSQL_PASSWORD:nexus123}}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/init.sql
+  data:
+    redis:
+      host: ${APP_REDIS_HOST:${REDIS_HOST:localhost}}
+      port: ${APP_REDIS_PORT:${REDIS_PORT:6379}}
+
+python:
+  service:
+    url: ${APP_PYTHON_SERVICE_URL:${PYTHON_SERVICE_URL:http://localhost:8001}}
+
+langchain4j:
+  open-ai:
+    chat-model:
+      api-key: ${DASHSCOPE_API_KEY:}
+      base-url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+      model-name: ${DASHSCOPE_MODEL_NAME:qwen-plus}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

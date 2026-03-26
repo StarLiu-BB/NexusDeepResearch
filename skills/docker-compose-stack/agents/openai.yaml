@@ -1,0 +1,4 @@
+interface:
+  display_name: "Docker Compose Stack"
+  short_description: "Docker Compose local stack patterns"
+  default_prompt: "Use $docker-compose-stack to create or review the local Docker Compose stack for Nexus DeepResearch."

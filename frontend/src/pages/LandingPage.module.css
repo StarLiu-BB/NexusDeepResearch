@@ -1,0 +1,477 @@
+.page {
+  min-height: 100vh;
+  padding-bottom: 7rem;
+}
+
+.sceneLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+.topbar,
+.hero,
+.section,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+.topbar,
+.hero,
+.section,
+.footer {
+  width: min(1280px, calc(100% - 4rem));
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.2rem;
+}
+
+.brandMark,
+.kicker,
+.panelLabel {
+  display: inline-flex;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-1);
+}
+
+.topbarActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.topbarLink,
+.topbarButton,
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border-radius: 999px;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.topbarLink {
+  padding: 0 0.95rem;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-1);
+}
+
+.topbarLink:hover,
+.topbarButton:hover,
+.primaryButton:hover {
+  transform: translateY(-2px);
+}
+
+.topbarButton,
+.primaryButton {
+  padding: 0 1.2rem;
+  background: linear-gradient(135deg, #d7e5ef, #a9c1d4);
+  color: #0a1015;
+  font-weight: 600;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.24);
+}
+
+.hero {
+  min-height: calc(100vh - 84px);
+  display: flex;
+  align-items: center;
+  padding: 4rem 0 3rem;
+}
+
+.heroGrid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(420px, 1.14fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+.heroCopy {
+  max-width: 34rem;
+}
+
+.heroTitle,
+.sectionTitle,
+.proofTitle,
+.footerTitle {
+  margin: 0;
+  letter-spacing: -0.045em;
+}
+
+.heroTitle {
+  margin-top: 1.15rem;
+  font-size: clamp(4rem, 8vw, 7rem);
+  line-height: 1.02;
+}
+
+.heroDescription,
+.proofDescription,
+.signalDetail,
+.workflowNote,
+.finding p {
+  margin: 0;
+  color: var(--text-1);
+  line-height: 1.84;
+}
+
+.heroDescription {
+  margin-top: 1.5rem;
+  max-width: 33rem;
+  font-size: 1.05rem;
+}
+
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+}
+
+.inlineLink {
+  color: var(--text-1);
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.inlineLink:hover {
+  color: var(--accent-2);
+  transform: translateX(3px);
+}
+
+.heroNotes {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin-top: 2.3rem;
+}
+
+.heroNotes span,
+.panelMeta,
+.findingTag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line-soft);
+  color: var(--text-2);
+  font-size: 0.84rem;
+}
+
+.heroProduct {
+  padding: 1rem;
+  border-radius: var(--radius-xl);
+}
+
+.productChrome {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.15rem 0.25rem 0.95rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.chromeDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.chromeTitle {
+  margin-left: 0.55rem;
+  color: var(--text-2);
+  font-size: 0.86rem;
+}
+
+.productShell {
+  display: grid;
+  grid-template-columns: 0.92fr 1.2fr 0.9fr;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+
+.planPanel,
+.reportPanel,
+.signalPanel {
+  min-height: 420px;
+  padding: 1rem;
+  border-radius: 1.35rem;
+  background: rgba(7, 10, 15, 0.58);
+  border: 1px solid var(--line-soft);
+}
+
+.panelLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.planList {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.planItem {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 0.8rem;
+  padding: 0.8rem;
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-2);
+}
+
+.planItem[data-active="true"] {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-0);
+}
+
+.planIndex,
+.workflowIndex {
+  color: var(--accent-1);
+}
+
+.reportHeadline {
+  margin-top: 1.1rem;
+  font-family: "IBM Plex Sans", "PingFang SC", sans-serif;
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  color: var(--text-0);
+}
+
+.progressBar {
+  height: 5px;
+  margin-top: 1.1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.progressFill {
+  display: block;
+  width: 64%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(220, 233, 244, 0.9), rgba(143, 184, 216, 0.32));
+}
+
+.findings {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+.finding {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+.finding p {
+  margin-top: 0.65rem;
+}
+
+.signalPanel {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.signalItem,
+.signalRow {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.signalItem:first-of-type,
+.signalRow:first-child {
+  border-top: 0;
+}
+
+.signalItem strong,
+.signalName {
+  color: var(--text-0);
+}
+
+.signalItem p {
+  margin: 0.35rem 0 0;
+  color: var(--text-3);
+  line-height: 1.7;
+}
+
+.section {
+  margin-top: 6.8rem;
+}
+
+.sectionHead {
+  max-width: 50rem;
+}
+
+.sectionTitle {
+  margin-top: 0.95rem;
+  font-size: clamp(2.25rem, 4.7vw, 4.25rem);
+  line-height: 1.05;
+}
+
+.proofGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+  margin-top: 2rem;
+}
+
+.proofItem {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+.proofTitle {
+  font-size: 1.48rem;
+  line-height: 1.18;
+}
+
+.proofDescription {
+  margin-top: 0.85rem;
+}
+
+.workflowFrame {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 280px;
+  gap: 1.2rem;
+  padding: 1.4rem;
+  margin-top: 2rem;
+  border-radius: var(--radius-xl);
+}
+
+.workflowRail {
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent),
+    rgba(255, 255, 255, 0.025);
+}
+
+.workflowList {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.workflowItem {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  min-height: 56px;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.workflowText {
+  color: var(--text-0);
+}
+
+.workflowNote {
+  align-self: center;
+  padding-left: 1rem;
+  border-left: 1px solid var(--line-soft);
+}
+
+.signalBoard {
+  margin-top: 2rem;
+  padding: 1rem 1.3rem;
+  border-radius: var(--radius-xl);
+}
+
+.signalDetail {
+  margin-top: 0.35rem;
+  color: var(--text-3);
+}
+
+.signalValue {
+  color: var(--text-0);
+}
+
+.footer {
+  margin-top: 7rem;
+}
+
+.footerPanel {
+  padding: 1.7rem;
+  border-radius: var(--radius-xl);
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.footerTitle {
+  max-width: 14ch;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.08;
+}
+
+@media (max-width: 1160px) {
+  .heroGrid,
+  .proofGrid,
+  .productShell,
+  .workflowFrame {
+    grid-template-columns: 1fr;
+  }
+
+  .workflowRail {
+    display: none;
+  }
+
+  .workflowNote {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line-soft);
+    padding-top: 1rem;
+  }
+
+  .footerPanel {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar,
+  .hero,
+  .section,
+  .footer {
+    width: min(100% - 1.5rem, 1280px);
+  }
+
+  .topbar,
+  .topbarActions,
+  .signalItem,
+  .signalRow {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .heroTitle {
+    font-size: clamp(3.2rem, 16vw, 5rem);
+  }
+}
