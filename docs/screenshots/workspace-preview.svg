@@ -1,0 +1,61 @@
+<svg width="1200" height="760" viewBox="0 0 1200 760" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="760" rx="28" fill="#091019"/>
+  <rect x="24" y="24" width="1152" height="712" rx="22" fill="#0E1620" stroke="rgba(255,255,255,0.07)"/>
+
+  <rect x="52" y="48" width="250" height="664" rx="22" fill="#121B25" stroke="rgba(255,255,255,0.06)"/>
+  <rect x="326" y="48" width="536" height="664" rx="22" fill="#111923" stroke="rgba(255,255,255,0.06)"/>
+  <rect x="886" y="48" width="262" height="664" rx="22" fill="#121B25" stroke="rgba(255,255,255,0.06)"/>
+
+  <text x="78" y="94" fill="#C3D6E6" font-family="IBM Plex Sans, Arial, sans-serif" font-size="18" letter-spacing="3">CONTROL</text>
+  <text x="352" y="94" fill="#C3D6E6" font-family="IBM Plex Sans, Arial, sans-serif" font-size="18" letter-spacing="3">REPORT CANVAS</text>
+  <text x="912" y="94" fill="#C3D6E6" font-family="IBM Plex Sans, Arial, sans-serif" font-size="18" letter-spacing="3">ACTIVITY</text>
+
+  <rect x="78" y="120" width="198" height="42" rx="14" fill="#0C1219" stroke="#23303D"/>
+  <rect x="78" y="186" width="198" height="18" rx="9" fill="#6C8295"/>
+  <rect x="78" y="214" width="198" height="52" rx="14" fill="#0C1219" stroke="#23303D"/>
+  <rect x="78" y="290" width="198" height="18" rx="9" fill="#6C8295"/>
+  <rect x="78" y="318" width="198" height="52" rx="14" fill="#0C1219" stroke="#23303D"/>
+  <rect x="78" y="392" width="198" height="88" rx="18" fill="#0C1219" stroke="#23303D"/>
+  <rect x="78" y="500" width="198" height="48" rx="24" fill="#DCE7EF"/>
+  <rect x="78" y="566" width="198" height="14" rx="7" fill="#576A7C"/>
+
+  <rect x="356" y="120" width="476" height="72" rx="20" fill="#0D141C" stroke="#22303C"/>
+  <rect x="378" y="144" width="220" height="12" rx="6" fill="#AFC4D4"/>
+  <rect x="378" y="166" width="316" height="10" rx="5" fill="#63798C"/>
+
+  <rect x="356" y="214" width="476" height="16" rx="8" fill="#1D2A36"/>
+  <rect x="356" y="214" width="292" height="16" rx="8" fill="#E7EFF5"/>
+
+  <rect x="356" y="258" width="476" height="420" rx="24" fill="#EEF3F7"/>
+  <rect x="394" y="300" width="162" height="16" rx="8" fill="#13222F"/>
+  <rect x="394" y="338" width="384" height="10" rx="5" fill="#58697A"/>
+  <rect x="394" y="360" width="364" height="10" rx="5" fill="#58697A"/>
+  <rect x="394" y="382" width="394" height="10" rx="5" fill="#58697A"/>
+  <rect x="394" y="438" width="148" height="16" rx="8" fill="#13222F"/>
+  <rect x="394" y="476" width="380" height="10" rx="5" fill="#58697A"/>
+  <rect x="394" y="498" width="360" height="10" rx="5" fill="#58697A"/>
+  <rect x="394" y="520" width="398" height="10" rx="5" fill="#58697A"/>
+  <rect x="394" y="576" width="156" height="16" rx="8" fill="#13222F"/>
+  <rect x="394" y="614" width="346" height="10" rx="5" fill="#58697A"/>
+  <rect x="394" y="636" width="372" height="10" rx="5" fill="#58697A"/>
+
+  <rect x="912" y="124" width="210" height="132" rx="18" fill="#0D141C" stroke="#22303C"/>
+  <rect x="934" y="148" width="86" height="10" rx="5" fill="#AFC4D4"/>
+  <rect x="934" y="180" width="162" height="14" rx="7" fill="#6C8295"/>
+  <rect x="934" y="210" width="146" height="14" rx="7" fill="#6C8295"/>
+
+  <rect x="912" y="276" width="210" height="216" rx="18" fill="#0D141C" stroke="#22303C"/>
+  <rect x="934" y="300" width="82" height="10" rx="5" fill="#AFC4D4"/>
+  <rect x="934" y="332" width="166" height="12" rx="6" fill="#DDE7EF"/>
+  <rect x="934" y="356" width="150" height="8" rx="4" fill="#65798A"/>
+  <rect x="934" y="394" width="166" height="12" rx="6" fill="#DDE7EF"/>
+  <rect x="934" y="418" width="150" height="8" rx="4" fill="#65798A"/>
+  <rect x="934" y="456" width="166" height="12" rx="6" fill="#DDE7EF"/>
+
+  <rect x="912" y="512" width="210" height="166" rx="18" fill="#0D141C" stroke="#22303C"/>
+  <rect x="934" y="536" width="76" height="10" rx="5" fill="#AFC4D4"/>
+  <rect x="934" y="572" width="166" height="44" rx="14" fill="#131E29"/>
+  <rect x="934" y="628" width="166" height="44" rx="14" fill="#131E29"/>
+
+  <text x="78" y="638" fill="#8EA5B8" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="24">工作台预览 / Workspace Preview</text>
+</svg>

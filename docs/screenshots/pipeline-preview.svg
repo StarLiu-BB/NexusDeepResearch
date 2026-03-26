@@ -1,0 +1,51 @@
+<svg width="1200" height="760" viewBox="0 0 1200 760" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="112" y1="72" x2="1110" y2="698" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0D151F"/>
+      <stop offset="1" stop-color="#060A10"/>
+    </linearGradient>
+    <linearGradient id="link" x1="228" y1="364" x2="973" y2="364" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DCE8F1" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#8AAAC3" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="760" rx="28" fill="url(#bg)"/>
+  <rect x="30" y="30" width="1140" height="700" rx="24" stroke="rgba(255,255,255,0.07)"/>
+  <text x="76" y="106" fill="#D9E7F1" font-family="IBM Plex Sans, Arial, sans-serif" font-size="28" letter-spacing="4">RESEARCH PIPELINE</text>
+  <text x="76" y="148" fill="#8FA7BA" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="24">知识库摄取、混合检索、Agent 执行与报告输出的完整链路</text>
+
+  <path d="M250 382C372 288 510 278 601 382C695 490 837 476 960 382" stroke="url(#link)" stroke-width="3"/>
+
+  <g>
+    <circle cx="228" cy="382" r="78" fill="#121C27" stroke="#304252"/>
+    <circle cx="228" cy="382" r="54" fill="#EDF3F7"/>
+    <text x="186" y="386" fill="#111C26" font-family="IBM Plex Sans, Arial, sans-serif" font-size="24" font-weight="600">PDF</text>
+    <text x="158" y="502" fill="#DDE8F0" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="28">文档摄取</text>
+    <text x="126" y="536" fill="#859CAE" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="20">PyPDFLoader + chunking</text>
+  </g>
+
+  <g>
+    <circle cx="478" cy="302" r="78" fill="#121C27" stroke="#304252"/>
+    <circle cx="478" cy="302" r="54" fill="#DCE8F1"/>
+    <text x="427" y="306" fill="#111C26" font-family="IBM Plex Sans, Arial, sans-serif" font-size="21" font-weight="600">RAG</text>
+    <text x="408" y="422" fill="#DDE8F0" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="28">混合检索</text>
+    <text x="332" y="456" fill="#859CAE" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="20">HyDE + Milvus + BM25 + RRF + Reranker</text>
+  </g>
+
+  <g>
+    <circle cx="724" cy="302" r="78" fill="#121C27" stroke="#304252"/>
+    <circle cx="724" cy="302" r="54" fill="#DCE8F1"/>
+    <text x="653" y="306" fill="#111C26" font-family="IBM Plex Sans, Arial, sans-serif" font-size="21" font-weight="600">AGENT</text>
+    <text x="656" y="422" fill="#DDE8F0" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="28">任务编排</text>
+    <text x="610" y="456" fill="#859CAE" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="20">LangChain4j tools + SSE</text>
+  </g>
+
+  <g>
+    <circle cx="972" cy="382" r="78" fill="#121C27" stroke="#304252"/>
+    <circle cx="972" cy="382" r="54" fill="#EDF3F7"/>
+    <text x="923" y="386" fill="#111C26" font-family="IBM Plex Sans, Arial, sans-serif" font-size="21" font-weight="600">REPORT</text>
+    <text x="908" y="502" fill="#DDE8F0" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="28">报告输出</text>
+    <text x="862" y="536" fill="#859CAE" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="20">Markdown + task history</text>
+  </g>
+</svg>
