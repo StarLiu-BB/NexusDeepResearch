@@ -1,8 +1,12 @@
 package com.nexus.service;
 
-import java.time.OffsetDateTime;
-import java.util.Map;
+import com.nexus.dto.TaskEventResponse;
+import java.io.IOException;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -11,93 +15,73 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @Transactional(readOnly = true)
 public class SseEmitterService {
 
-    private static final long TIMEOUT_MILLIS = 5 * 60 * 1000L;
+    private final ConcurrentHashMap<String, CopyOnWriteArrayList<SseEmitter>> emitters = new ConcurrentHashMap<>();
+    private final long timeoutMillis;
 
-    private final ConcurrentHashMap<String, SseEmitter> emitters = new ConcurrentHashMap<>();
+    public SseEmitterService(@Value("${app.sse.timeout-millis:300000}") long timeoutMillis) {
+        this.timeoutMillis = timeoutMillis;
+    }
 
-    public SseEmitter createEmitter(String taskId) {
-        SseEmitter existingEmitter = emitters.remove(taskId);
-        if (existingEmitter != null) {
-            try {
-                existingEmitter.complete();
-            } catch (Exception ignored) {
+    public SseEmitter createEmitter(String taskId, List<TaskEventResponse> backlog, TaskEventResponse snapshot) {
+        SseEmitter emitter = new SseEmitter(timeoutMillis);
+        emitters.computeIfAbsent(taskId, ignored -> new CopyOnWriteArrayList<>()).add(emitter);
+        emitter.onCompletion(() -> remove(taskId, emitter));
+        emitter.onTimeout(() -> remove(taskId, emitter));
+        emitter.onError(error -> remove(taskId, emitter));
+        try {
+            if (backlog != null) {
+                for (TaskEventResponse event : backlog) {
+                    send(emitter, event);
+                }
             }
+            if (snapshot != null) {
+                send(emitter, snapshot);
+            }
+        } catch (IOException exception) {
+            remove(taskId, emitter);
+            emitter.completeWithError(exception);
         }
-
-        SseEmitter emitter = new SseEmitter(TIMEOUT_MILLIS);
-        emitter.onCompletion(() -> emitters.remove(taskId));
-        emitter.onTimeout(() -> emitters.remove(taskId));
-        emitter.onError(error -> emitters.remove(taskId));
-        emitters.put(taskId, emitter);
         return emitter;
     }
 
-    public void broadcast(String taskId, String message, int percentage) {
-        SseEmitter emitter = emitters.get(taskId);
-        if (emitter == null) {
+    public void publish(TaskEventResponse event) {
+        List<SseEmitter> listeners = emitters.get(event.taskId());
+        if (listeners == null) {
             return;
         }
-
-        Map<String, Object> payload = Map.of(
-                "message", message,
-                "percentage", percentage,
-                "timestamp", OffsetDateTime.now().toString()
-        );
-
-        try {
-            emitter.send(SseEmitter.event().name("progress").data(payload));
-        } catch (Exception exception) {
-            emitters.remove(taskId);
+        listeners.forEach(emitter -> {
             try {
+                send(emitter, event);
+            } catch (IOException exception) {
+                remove(event.taskId(), emitter);
                 emitter.completeWithError(exception);
-            } catch (Exception ignored) {
             }
-        }
+        });
     }
 
-    public void completeEmitter(String taskId) {
-        SseEmitter emitter = emitters.remove(taskId);
-        if (emitter == null) {
-            return;
-        }
-
-        Map<String, Object> payload = Map.of(
-                "message", "Task completed",
-                "percentage", 100,
-                "timestamp", OffsetDateTime.now().toString()
-        );
-
-        try {
-            emitter.send(SseEmitter.event().name("complete").data(payload));
-        } catch (Exception ignored) {
-        } finally {
-            try {
-                emitter.complete();
-            } catch (Exception ignored) {
-            }
-        }
+    public int activeEmitterCount() {
+        return emitters.values().stream().mapToInt(List::size).sum();
     }
 
-    public void completeWithError(String taskId, String message) {
-        SseEmitter emitter = emitters.remove(taskId);
-        if (emitter == null) {
+    public Set<String> activeTaskIds() {
+        return emitters.keySet();
+    }
+
+    private void send(SseEmitter emitter, TaskEventResponse event) throws IOException {
+        emitter.send(SseEmitter.event()
+                .id(event.eventId() == null ? String.valueOf(System.nanoTime()) : event.eventId().toString())
+                .name(event.eventType())
+                .data(event));
+    }
+
+    private void remove(String taskId, SseEmitter emitter) {
+        CopyOnWriteArrayList<SseEmitter> listeners = emitters.get(taskId);
+        if (listeners == null) {
             return;
         }
-
-        Map<String, Object> payload = Map.of(
-                "message", message,
-                "percentage", 100,
-                "timestamp", OffsetDateTime.now().toString()
-        );
-
-        try {
-            emitter.send(SseEmitter.event().name("error").data(payload));
-        } catch (Exception ignored) {
-        } finally {
-            try {
-                emitter.complete();
-            } catch (Exception ignored) {
-            }
+        listeners.remove(emitter);
+        if (listeners.isEmpty()) {
+            emitters.remove(taskId);
         }
     }
 }

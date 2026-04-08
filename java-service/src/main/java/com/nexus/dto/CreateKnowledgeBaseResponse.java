@@ -1,4 +1,6 @@
 package com.nexus.dto;
 
-public record CreateKnowledgeBaseResponse(String kbId) {
+import java.time.LocalDateTime;
+
+public record CreateKnowledgeBaseResponse(String kbId, String name, LocalDateTime createdAt) {
 }

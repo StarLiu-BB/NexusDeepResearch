@@ -14,6 +14,6 @@ class ResearchAgentIntegrationTest {
 
     @Test
     void shouldRunResearchWorkflow() {
-        orchestratorAgent.research("task-integration", "测试研究主题");
+        orchestratorAgent.createSubQuestions("测试研究主题", "available");
     }
 }

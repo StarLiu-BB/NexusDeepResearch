@@ -2,7 +2,8 @@ import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import DeepSpaceScene from "../components/space/DeepSpaceScene";
-import { fetchJavaHealth, fetchPythonHealth, fetchRecentTasks } from "../lib/api";
+import { fetchJavaHealth, fetchPythonHealth, fetchTasks } from "../lib/api";
+import { useAppStore } from "../store/appStore";
 import styles from "./LandingPage.module.css";
 
 function serviceStatus(status?: string) {
@@ -10,6 +11,8 @@ function serviceStatus(status?: string) {
 }
 
 export default function LandingPage() {
+  const user = useAppStore((state) => state.user);
+
   const javaHealthQuery = useQuery({
     queryKey: ["landing-java-health"],
     queryFn: fetchJavaHealth,
@@ -23,39 +26,40 @@ export default function LandingPage() {
   });
 
   const tasksQuery = useQuery({
-    queryKey: ["landing-recent-tasks"],
-    queryFn: () => fetchRecentTasks(0, 6),
-    refetchInterval: 12000
+    queryKey: ["landing-task-count", user?.userId],
+    queryFn: () => fetchTasks({ page: 0, size: 6 }),
+    enabled: Boolean(user),
+    refetchInterval: 20000
   });
 
   const workflowHighlights = [
     {
-      title: "先列出研究计划",
-      description: "像 Gemini Deep Research 一样，先把问题拆成可执行的计划，而不是直接返回一段成品答案。 "
+      title: "任务状态可追踪",
+      description: "从 PENDING 到 GENERATING_REPORT 的阶段流转会落库、推送 SSE，并在前端持续可见。"
     },
     {
-      title: "研究过程持续可见",
-      description: "像 Perplexity 和 OpenAI 的进度展示一样，把当前阶段、正在读取的内容和关键发现持续回流给界面。"
+      title: "证据和引用一体化",
+      description: "报告阅读页直接绑定引用卡片、来源片段、页码与 URL，方便复核和继续深挖。"
     },
     {
-      title: "结果带引用与来源",
-      description: "像 OpenAI 和 Claude 的研究输出一样，最终内容必须可核验、可追溯，而不是只有结论。"
+      title: "知识库治理可运营",
+      description: "文档上传、失败重试、删除和重建都在同一工作台完成，不再只停留在单次演示流程。"
     }
   ];
 
   const pipeline = [
-    "上传文档与建立知识库",
-    "生成研究计划并确认方向",
-    "混合检索与联网补充",
-    "流式回传阶段发现",
-    "沉淀结构化 Markdown 报告"
+    "创建知识库并异步处理文档",
+    "创建研究任务并进入后台队列",
+    "HyDE + Hybrid Search + RRF + Rerank",
+    "多 Agent 分析并生成结构化报告",
+    "在报告页查看引用并导出 Markdown / PDF"
   ];
 
   const signalRows = [
     {
       label: "Java 主服务",
       status: serviceStatus(javaHealthQuery.data?.status),
-      detail: javaHealthQuery.data?.llm ? "LLM 连通正常" : "等待健康信号"
+      detail: javaHealthQuery.data?.llm ? `LLM: ${javaHealthQuery.data.llm}` : "等待健康信号"
     },
     {
       label: "Python 微服务",
@@ -63,9 +67,9 @@ export default function LandingPage() {
       detail: pythonHealthQuery.data?.model || "等待模型状态"
     },
     {
-      label: "研究任务数",
-      status: `${tasksQuery.data?.totalElements ?? 0} 个`,
-      detail: "近期任务活动"
+      label: "当前用户任务",
+      status: user ? `${tasksQuery.data?.totalElements ?? 0} 个` : "登录后可见",
+      detail: user ? "近期研究活动" : "任务中心需要 JWT 登录"
     }
   ];
 
@@ -78,11 +82,17 @@ export default function LandingPage() {
           <span className={styles.brandMark}>Nexus DeepResearch</span>
         </div>
         <div className={styles.topbarActions}>
-          <a href="#workflow" className={styles.topbarLink}>
-            研究流程
-          </a>
-          <Link to="/workspace" className={styles.topbarButton}>
-            进入工作台
+          <Link to="/tasks" className={styles.topbarLink}>
+            任务中心
+          </Link>
+          <Link to="/knowledge-bases" className={styles.topbarLink}>
+            知识库
+          </Link>
+          <Link to="/health" className={styles.topbarLink}>
+            系统健康
+          </Link>
+          <Link to="/tasks" className={styles.topbarButton}>
+            {user ? "继续工作台" : "进入工作台"}
           </Link>
         </div>
       </header>
@@ -95,32 +105,31 @@ export default function LandingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.72, ease: "easeOut" }}
           >
-            <span className={styles.kicker}>AI 研究工作流</span>
+            <span className={styles.kicker}>Research Platform V1</span>
             <h1 className={`font-display ${styles.heroTitle}`}>
               把深度研究
               <br />
-              做成一种
+              做成可上线的
               <br />
-              可交付的工作流
+              交付系统
             </h1>
             <p className={styles.heroDescription}>
-              参考 OpenAI、Gemini、Claude 与 Perplexity 的 Deep Research 产品逻辑，Nexus
-              不把“研究”包装成聊天入口，而是把计划、检索、进度、来源和报告组织成一套完整系统。
+              Nexus DeepResearch 不再只展示单次对话式研究结果，而是把任务编排、知识库治理、引用、报告导出和系统健康整合成一套完整工作台。
             </p>
 
             <div className={styles.heroActions}>
-              <Link to="/workspace" className={styles.primaryButton}>
-                打开研究工作台
+              <Link to="/tasks" className={styles.primaryButton}>
+                打开任务中心
               </Link>
-              <a href="#proof" className={styles.inlineLink}>
-                查看产品逻辑
-              </a>
+              <Link to="/knowledge-bases" className={styles.inlineLink}>
+                先准备知识库
+              </Link>
             </div>
 
             <div className={styles.heroNotes}>
-              <span>可修订计划</span>
-              <span>实时进度</span>
-              <span>引用报告</span>
+              <span>JWT 登录</span>
+              <span>实时 SSE</span>
+              <span>引用导出</span>
             </div>
           </motion.div>
 
@@ -134,18 +143,18 @@ export default function LandingPage() {
               <span className={styles.chromeDot} />
               <span className={styles.chromeDot} />
               <span className={styles.chromeDot} />
-              <span className={styles.chromeTitle}>Deep Research Session</span>
+              <span className={styles.chromeTitle}>Nexus V1 Workflow</span>
             </div>
 
             <div className={styles.productShell}>
               <aside className={styles.planPanel}>
                 <div className={styles.panelLabelRow}>
-                  <span className={styles.panelLabel}>研究计划</span>
-                  <span className={styles.panelMeta}>Step 1/5</span>
+                  <span className={styles.panelLabel}>任务链路</span>
+                  <span className={styles.panelMeta}>5 Steps</span>
                 </div>
                 <div className={styles.planList}>
                   {pipeline.map((item, index) => (
-                    <div key={item} className={styles.planItem} data-active={index < 3 ? "true" : "false"}>
+                    <div key={item} className={styles.planItem} data-active={index < 4 ? "true" : "false"}>
                       <span className={styles.planIndex}>{String(index + 1).padStart(2, "0")}</span>
                       <span>{item}</span>
                     </div>
@@ -155,25 +164,27 @@ export default function LandingPage() {
 
               <section className={styles.reportPanel}>
                 <div className={styles.panelLabelRow}>
-                  <span className={styles.panelLabel}>研究进展</span>
-                  <span className={styles.panelMeta}>进行中</span>
+                  <span className={styles.panelLabel}>平台进展</span>
+                  <span className={styles.panelMeta}>V1 Ready</span>
                 </div>
                 <div className={styles.reportHeadline}>
-                  正在结合知识库与联网结果
+                  任务中心、知识库、
                   <br />
-                  生成结构化研究报告
+                  报告阅读页和健康页
+                  <br />
+                  已形成闭环
                 </div>
                 <div className={styles.progressBar}>
                   <span className={styles.progressFill} />
                 </div>
                 <div className={styles.findings}>
                   <div className={styles.finding}>
-                    <span className={styles.findingTag}>关键发现</span>
-                    <p>系统已经完成本地材料梳理，并开始补充外部来源。</p>
+                    <span className={styles.findingTag}>任务编排</span>
+                    <p>支持取消、重试、事件回放和阶段化状态。</p>
                   </div>
                   <div className={styles.finding}>
-                    <span className={styles.findingTag}>来源引用</span>
-                    <p>最终报告会带来源锚点，便于继续复核与深挖。</p>
+                    <span className={styles.findingTag}>报告交付</span>
+                    <p>支持按任务查看引用概览，并导出 Markdown 与 PDF。</p>
                   </div>
                 </div>
               </section>
@@ -199,8 +210,8 @@ export default function LandingPage() {
 
       <section id="proof" className={styles.section}>
         <div className={styles.sectionHead}>
-          <span className={styles.kicker}>产品骨架</span>
-          <h2 className={`font-display ${styles.sectionTitle}`}>大厂 Deep Research 页面真正成立的，是研究工作流，而不是科技感素材</h2>
+          <span className={styles.kicker}>V1 骨架</span>
+          <h2 className={`font-display ${styles.sectionTitle}`}>从研究输入到报告交付，页面现在对应完整上线链路，而不是单一 Demo 界面</h2>
         </div>
 
         <div className={styles.proofGrid}>
@@ -215,8 +226,8 @@ export default function LandingPage() {
 
       <section id="workflow" className={styles.section}>
         <div className={styles.sectionHead}>
-          <span className={styles.kicker}>研究路径</span>
-          <h2 className={`font-display ${styles.sectionTitle}`}>从材料输入到最终报告，页面需要解释清楚每一步是如何发生的</h2>
+          <span className={styles.kicker}>交付视图</span>
+          <h2 className={`font-display ${styles.sectionTitle}`}>任务、知识库、报告和健康页各自承担明确职责，前后端接口已经对应起来</h2>
         </div>
 
         <div className={`${styles.workflowFrame} glass-panel`}>
@@ -229,42 +240,9 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
-          <div className={styles.workflowNote}>
-            前端要像真正的研究产品页一样，把“计划、执行、观察、输出”讲清楚，而不是只摆抽象装饰。
-          </div>
+          <div className={styles.workflowNote}>后续只需在同一前端项目内继续扩展，不需要再新建工作台工程。</div>
         </div>
       </section>
-
-      <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <span className={styles.kicker}>运行状态</span>
-          <h2 className={`font-display ${styles.sectionTitle}`}>系统信号应该像底层运行信息，而不是营销卡片</h2>
-        </div>
-
-        <div className={`${styles.signalBoard} glass-panel`}>
-          {signalRows.map((row) => (
-            <div key={row.label} className={styles.signalRow}>
-              <div>
-                <strong className={styles.signalName}>{row.label}</strong>
-                <p className={styles.signalDetail}>{row.detail}</p>
-              </div>
-              <span className={`font-display ${styles.signalValue}`}>{row.status}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <footer className={styles.footer}>
-        <div className={`${styles.footerPanel} glass-panel`}>
-          <div>
-            <span className={styles.kicker}>Workspace</span>
-            <h2 className={`font-display ${styles.footerTitle}`}>进入工作台，直接看计划、进度、报告和历史任务如何协同</h2>
-          </div>
-          <Link to="/workspace" className={styles.primaryButton}>
-            进入研究工作台
-          </Link>
-        </div>
-      </footer>
     </main>
   );
 }

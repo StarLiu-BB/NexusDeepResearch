@@ -9,7 +9,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
-      ddl-auto: none
+      ddl-auto: update
     open-in-view: false
     properties:
       hibernate:
@@ -33,6 +33,20 @@ langchain4j:
       api-key: ${DASHSCOPE_API_KEY:}
       base-url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
       model-name: ${DASHSCOPE_MODEL_NAME:qwen-plus}
+
+app:
+  auth:
+    jwt-secret: ${APP_JWT_SECRET:nexus-local-secret-change-me}
+    token-hours: ${APP_JWT_TOKEN_HOURS:24}
+    admin-username: ${APP_ADMIN_USERNAME:admin}
+    admin-password: ${APP_ADMIN_PASSWORD:admin123}
+  storage:
+    root: ${APP_STORAGE_ROOT:./data/uploads}
+  task:
+    timeout-seconds: ${APP_TASK_TIMEOUT_SECONDS:600}
+  sse:
+    timeout-millis: ${APP_SSE_TIMEOUT_MILLIS:300000}
+    heartbeat-millis: ${APP_SSE_HEARTBEAT_MILLIS:25000}
 
 springdoc:
   swagger-ui:

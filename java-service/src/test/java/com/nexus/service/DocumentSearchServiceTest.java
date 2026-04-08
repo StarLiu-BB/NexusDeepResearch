@@ -8,12 +8,13 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
+import com.nexus.dto.IngestResult;
+import com.nexus.dto.SearchResult;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestTemplate;
 
@@ -41,14 +42,16 @@ class DocumentSearchServiceTest {
                           "results": [
                             {
                               "text": "knowledge text",
-                              "score": 0.91
+                              "score": 0.91,
+                              "chunk_id": "chunk-1",
+                              "doc_id": "doc-1"
                             }
                           ],
                           "hyde_answer": "hyde"
                         }
                         """, MediaType.APPLICATION_JSON));
 
-        List<com.nexus.dto.SearchResult> results = documentSearchService.hybridSearch("ai medical", "kb-1", 3);
+        List<SearchResult> results = documentSearchService.hybridSearch("ai medical", "kb-1", 3);
 
         server.verify();
         assertThat(results).hasSize(1);
@@ -64,29 +67,36 @@ class DocumentSearchServiceTest {
         MockRestServiceServer server = MockRestServiceServer.bindTo(restTemplate).build();
         DocumentSearchService documentSearchService = new DocumentSearchService(restTemplate);
 
-        MockMultipartFile file = new MockMultipartFile(
-                "file",
+        server.expect(requestTo("http://python-service/api/documents/ingest"))
+                .andExpect(method(POST))
+                .andExpect(content().string(containsString("name=\"knowledge_base_id\"")))
+                .andExpect(content().string(containsString("kb-2")))
+                .andExpect(content().string(containsString("name=\"doc_id\"")))
+                .andExpect(content().string(containsString("doc-9")))
+                .andExpect(content().string(containsString("report.pdf")))
+                .andRespond(withSuccess("""
+                        {
+                          "status": "success",
+                          "doc_id": "doc-9",
+                          "chunks_count": 4,
+                          "page_count": 2,
+                          "index_version": 11,
+                          "processing_time_ms": 120
+                        }
+                        """, MediaType.APPLICATION_JSON));
+
+        IngestResult result = documentSearchService.ingestDocument(
+                "kb-2",
+                "doc-9",
+                "hash-9",
                 "report.pdf",
                 "application/pdf",
                 "fake-pdf".getBytes(StandardCharsets.UTF_8)
         );
 
-        server.expect(requestTo("http://python-service/api/documents/ingest"))
-                .andExpect(method(POST))
-                .andExpect(content().string(containsString("name=\"knowledge_base_id\"")))
-                .andExpect(content().string(containsString("kb-2")))
-                .andExpect(content().string(containsString("report.pdf")))
-                .andRespond(withSuccess("""
-                        {
-                          "status": "success",
-                          "chunks_count": 4
-                        }
-                        """, MediaType.APPLICATION_JSON));
-
-        com.nexus.dto.IngestResult result = documentSearchService.ingestDocument(file, "kb-2");
-
         server.verify();
         assertThat(result.status()).isEqualTo("success");
+        assertThat(result.docId()).isEqualTo("doc-9");
         assertThat(result.chunksCount()).isEqualTo(4);
     }
 }

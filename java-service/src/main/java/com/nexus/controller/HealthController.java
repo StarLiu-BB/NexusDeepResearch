@@ -1,7 +1,7 @@
 package com.nexus.controller;
 
 import com.nexus.dto.HealthResponse;
-import dev.langchain4j.model.chat.ChatLanguageModel;
+import com.nexus.service.HealthService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -10,16 +10,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1")
 public class HealthController {
 
-    private final ChatLanguageModel chatLanguageModel;
+    private final HealthService healthService;
 
-    public HealthController(ChatLanguageModel chatLanguageModel) {
-        this.chatLanguageModel = chatLanguageModel;
+    public HealthController(HealthService healthService) {
+        this.healthService = healthService;
     }
 
     @GetMapping("/health")
     public HealthResponse health() {
-        chatLanguageModel.generate("用一句话介绍自己");
-
-        return new HealthResponse("ok", "connected");
+        return healthService.javaHealth();
     }
 }

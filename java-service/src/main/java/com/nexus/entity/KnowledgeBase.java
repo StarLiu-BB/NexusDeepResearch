@@ -14,7 +14,7 @@ public class KnowledgeBase {
     @Column(length = 36, nullable = false)
     private String id;
 
-    @Column(name = "user_id", length = 36)
+    @Column(name = "user_id", length = 64)
     private String userId;
 
     @Column(length = 255)

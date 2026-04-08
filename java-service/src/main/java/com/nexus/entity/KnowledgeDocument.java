@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
@@ -32,8 +33,36 @@ public class KnowledgeDocument {
     @Column(length = 20, nullable = false)
     private KnowledgeDocumentStatus status;
 
+    @Column(name = "source_type", length = 32)
+    private String sourceType;
+
+    @Column(name = "source_url", length = 512)
+    private String sourceUrl;
+
+    @Column(name = "storage_path", length = 1024)
+    private String storagePath;
+
+    @Column(name = "file_size")
+    private Long fileSize;
+
+    @Column(name = "page_count")
+    private Integer pageCount;
+
+    @Column(name = "index_version")
+    private Long indexVersion;
+
+    @Lob
+    @Column(name = "error_message", columnDefinition = "TEXT")
+    private String errorMessage;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "last_indexed_at")
+    private LocalDateTime lastIndexedAt;
 
     public String getId() {
         return id;
@@ -83,11 +112,83 @@ public class KnowledgeDocument {
         this.status = status;
     }
 
+    public String getSourceType() {
+        return sourceType;
+    }
+
+    public void setSourceType(String sourceType) {
+        this.sourceType = sourceType;
+    }
+
+    public String getSourceUrl() {
+        return sourceUrl;
+    }
+
+    public void setSourceUrl(String sourceUrl) {
+        this.sourceUrl = sourceUrl;
+    }
+
+    public String getStoragePath() {
+        return storagePath;
+    }
+
+    public void setStoragePath(String storagePath) {
+        this.storagePath = storagePath;
+    }
+
+    public Long getFileSize() {
+        return fileSize;
+    }
+
+    public void setFileSize(Long fileSize) {
+        this.fileSize = fileSize;
+    }
+
+    public Integer getPageCount() {
+        return pageCount;
+    }
+
+    public void setPageCount(Integer pageCount) {
+        this.pageCount = pageCount;
+    }
+
+    public Long getIndexVersion() {
+        return indexVersion;
+    }
+
+    public void setIndexVersion(Long indexVersion) {
+        this.indexVersion = indexVersion;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
+
+    public void setErrorMessage(String errorMessage) {
+        this.errorMessage = errorMessage;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public LocalDateTime getLastIndexedAt() {
+        return lastIndexedAt;
+    }
+
+    public void setLastIndexedAt(LocalDateTime lastIndexedAt) {
+        this.lastIndexedAt = lastIndexedAt;
     }
 }

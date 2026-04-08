@@ -1,60 +1,49 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { StoredKnowledgeBase } from "../lib/types";
+import type { AuthResponse, UserProfileResponse } from "../lib/types";
 
 interface AppStoreState {
-  userId: string;
+  accessToken: string | null;
+  expiresAt: string | null;
+  user: UserProfileResponse | null;
   activeTaskId: string | null;
-  knowledgeBasesByUser: Record<string, StoredKnowledgeBase[]>;
-  ensureUserId: () => void;
-  setUserId: (userId: string) => void;
+  setSession: (session: AuthResponse) => void;
+  clearSession: () => void;
   setActiveTaskId: (taskId: string | null) => void;
-  addKnowledgeBase: (entry: StoredKnowledgeBase) => void;
-  getKnowledgeBasesForUser: (userId: string) => StoredKnowledgeBase[];
-}
-
-function createUserId() {
-  return `nexus-${crypto.randomUUID()}`;
+  isAuthenticated: () => boolean;
 }
 
 export const useAppStore = create<AppStoreState>()(
   persist(
     (set, get) => ({
-      userId: "",
+      accessToken: null,
+      expiresAt: null,
+      user: null,
       activeTaskId: null,
-      knowledgeBasesByUser: {},
-      ensureUserId: () => {
-        if (get().userId) {
-          return;
-        }
-        set({ userId: createUserId() });
-      },
-      setUserId: (userId) => {
-        const trimmed = userId.trim();
+      setSession: (session) => {
         set({
-          userId: trimmed || createUserId()
+          accessToken: session.accessToken,
+          expiresAt: session.expiresAt,
+          user: session.user
+        });
+      },
+      clearSession: () => {
+        set({
+          accessToken: null,
+          expiresAt: null,
+          user: null,
+          activeTaskId: null
         });
       },
       setActiveTaskId: (taskId) => {
         set({ activeTaskId: taskId });
       },
-      addKnowledgeBase: (entry) => {
-        const current = get().knowledgeBasesByUser[entry.userId] || [];
-        const nextEntries = [entry, ...current.filter((item) => item.kbId !== entry.kbId)];
-
-        set({
-          knowledgeBasesByUser: {
-            ...get().knowledgeBasesByUser,
-            [entry.userId]: nextEntries
-          }
-        });
-      },
-      getKnowledgeBasesForUser: (userId) => {
-        return get().knowledgeBasesByUser[userId] || [];
+      isAuthenticated: () => {
+        return Boolean(get().accessToken && get().user);
       }
     }),
     {
-      name: "nexus-deepresearch-frontend"
+      name: "nexus-deepresearch-auth"
     }
   )
 );

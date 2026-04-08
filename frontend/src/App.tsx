@@ -2,7 +2,11 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 const LandingPage = lazy(() => import("./pages/LandingPage"));
-const WorkspacePage = lazy(() => import("./pages/WorkspacePage"));
+const TaskCenterPage = lazy(() => import("./pages/TaskCenterPage"));
+const TaskDetailPage = lazy(() => import("./pages/TaskDetailPage"));
+const KnowledgeBasePage = lazy(() => import("./pages/KnowledgeBasePage"));
+const ReportPage = lazy(() => import("./pages/ReportPage"));
+const HealthPage = lazy(() => import("./pages/HealthPage"));
 
 export default function App() {
   return (
@@ -17,7 +21,12 @@ export default function App() {
     >
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/workspace" element={<WorkspacePage />} />
+        <Route path="/workspace" element={<Navigate to="/tasks" replace />} />
+        <Route path="/tasks" element={<TaskCenterPage />} />
+        <Route path="/tasks/:taskId" element={<TaskDetailPage />} />
+        <Route path="/tasks/:taskId/report" element={<ReportPage />} />
+        <Route path="/knowledge-bases" element={<KnowledgeBasePage />} />
+        <Route path="/health" element={<HealthPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

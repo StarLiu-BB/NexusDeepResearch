@@ -1,0 +1,310 @@
+.gridTwo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+  gap: 1rem;
+}
+
+.gridSidebar {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.card,
+.metricCard,
+.itemCard,
+.reportCard {
+  padding: 1.05rem;
+  border-radius: 24px;
+  border: 1px solid var(--line-soft);
+  background: rgba(8, 12, 18, 0.78);
+}
+
+.card,
+.itemCard,
+.reportCard {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.cardTitle,
+.itemTitle,
+.metricValue,
+.reportTitle {
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+
+.cardTitle,
+.itemTitle,
+.reportTitle {
+  font-size: 1.15rem;
+}
+
+.cardText,
+.muted,
+.itemMeta,
+.emptyText {
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.72;
+}
+
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.metricCard {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.metricLabel {
+  color: var(--text-3);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.metricValue {
+  font-size: 1.6rem;
+}
+
+.form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.label {
+  font-size: 0.84rem;
+  color: var(--text-2);
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-0);
+}
+
+.input,
+.select {
+  min-height: 46px;
+  padding: 0 0.95rem;
+}
+
+.textarea {
+  min-height: 132px;
+  padding: 0.95rem;
+  resize: vertical;
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: 0;
+  border-color: var(--line-accent);
+  box-shadow: 0 0 0 4px rgba(149, 192, 221, 0.08);
+}
+
+.actions,
+.toolbar,
+.inlineActions,
+.headerRow,
+.itemHeader,
+.metaRow,
+.pillRow {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.headerRow,
+.itemHeader {
+  justify-content: space-between;
+}
+
+.primaryButton,
+.secondaryButton,
+.dangerButton {
+  min-height: 42px;
+  padding: 0 1rem;
+  border-radius: 999px;
+}
+
+.primaryButton {
+  border: 0;
+  background: linear-gradient(135deg, #d7e5ef, #a9c1d4);
+  color: #081019;
+  font-weight: 700;
+}
+
+.secondaryButton,
+.dangerButton {
+  border: 1px solid var(--line-soft);
+  color: var(--text-0);
+}
+
+.secondaryButton {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.dangerButton {
+  background: rgba(191, 114, 114, 0.12);
+  border-color: rgba(208, 153, 153, 0.35);
+}
+
+.badge {
+  min-height: 30px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  border: 1px solid transparent;
+}
+
+.toneSuccess {
+  background: rgba(146, 203, 184, 0.12);
+  border-color: rgba(146, 203, 184, 0.34);
+  color: var(--success-0);
+}
+
+.toneDanger {
+  background: rgba(208, 153, 153, 0.12);
+  border-color: rgba(208, 153, 153, 0.34);
+  color: var(--danger-0);
+}
+
+.toneWarning {
+  background: rgba(197, 177, 126, 0.14);
+  border-color: rgba(197, 177, 126, 0.3);
+  color: var(--warning-0);
+}
+
+.toneActive {
+  background: rgba(143, 184, 216, 0.12);
+  border-color: rgba(143, 184, 216, 0.3);
+  color: var(--accent-1);
+}
+
+.toneMuted {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--line-soft);
+  color: var(--text-2);
+}
+
+.list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.taskLink {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: 20px;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.progressTrack {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.progressValue {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7aa8ca, #d7e5ef);
+}
+
+.timeline,
+.citationGrid,
+.documentList,
+.kbList,
+.healthGrid {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.timelineItem,
+.citationCard,
+.documentItem,
+.kbItem,
+.healthItem {
+  padding: 0.95rem;
+  border-radius: 18px;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.reportBody {
+  line-height: 1.86;
+  color: var(--text-1);
+}
+
+.reportBody h1,
+.reportBody h2,
+.reportBody h3 {
+  letter-spacing: -0.04em;
+}
+
+.emptyState {
+  padding: 1.15rem;
+  border-radius: 20px;
+  border: 1px dashed var(--line-soft);
+  color: var(--text-2);
+}
+
+.errorText {
+  color: var(--danger-0);
+}
+
+.successText {
+  color: var(--success-0);
+}
+
+.note {
+  color: var(--text-3);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 1180px) {
+  .gridTwo,
+  .gridSidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .metricGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .metricGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .primaryButton,
+  .secondaryButton,
+  .dangerButton {
+    width: 100%;
+  }
+}

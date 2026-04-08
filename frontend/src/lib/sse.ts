@@ -1,8 +1,8 @@
 import { buildTaskStreamUrl } from "./api";
-import type { TaskStreamEvent, TaskStreamEventName } from "./types";
+import type { TaskEventResponse, TaskStreamEventName } from "./types";
 
 interface SubscribeHandlers {
-  onEvent: (name: TaskStreamEventName, payload: TaskStreamEvent) => void;
+  onEvent: (name: TaskStreamEventName, payload: TaskEventResponse) => void;
   onTransportError: () => void;
 }
 
@@ -22,7 +22,7 @@ export function subscribeToTaskStream(taskId: string, handlers: SubscribeHandler
     }
 
     try {
-      const payload = JSON.parse(event.data) as TaskStreamEvent;
+      const payload = JSON.parse(event.data) as TaskEventResponse;
       handlers.onEvent(name, payload);
     } catch {
       if (name === "error") {
@@ -32,8 +32,9 @@ export function subscribeToTaskStream(taskId: string, handlers: SubscribeHandler
   };
 
   source.addEventListener("progress", consume("progress"));
-  source.addEventListener("complete", consume("complete"));
+  source.addEventListener("completed", consume("completed"));
   source.addEventListener("error", consume("error"));
+  source.addEventListener("heartbeat", consume("heartbeat"));
 
   source.onerror = () => {
     handlers.onTransportError();

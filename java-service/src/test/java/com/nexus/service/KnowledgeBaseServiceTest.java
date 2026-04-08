@@ -1,40 +1,48 @@
 package com.nexus.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-import com.nexus.dto.IngestResult;
-import com.nexus.dto.UploadDocumentResponse;
+import com.nexus.auth.AuthenticatedUser;
+import com.nexus.entity.KnowledgeBase;
 import com.nexus.entity.KnowledgeDocument;
 import com.nexus.entity.KnowledgeDocumentStatus;
+import com.nexus.entity.UserRole;
 import com.nexus.repository.KnowledgeBaseRepository;
 import com.nexus.repository.KnowledgeDocumentRepository;
-import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.util.DigestUtils;
-import org.springframework.web.client.RestTemplate;
 
 class KnowledgeBaseServiceTest {
 
-    @Test
-    void shouldPersistUploadedDocumentMetadata() {
-        DocumentSearchService documentSearchService = new DocumentSearchService(new RestTemplate()) {
-            @Override
-            public IngestResult ingestDocument(org.springframework.web.multipart.MultipartFile file, String kbId) {
-                return new IngestResult("success", 6);
-            }
-        };
+    private static final AuthenticatedUser TEST_USER = new AuthenticatedUser("user-1", "user1", "User One", UserRole.USER);
 
-        List<KnowledgeDocument> savedDocuments = new ArrayList<>();
+    @Test
+    void shouldQueueUploadedDocumentForAsyncProcessing() {
+        KnowledgeBaseRepository knowledgeBaseRepository = mock(KnowledgeBaseRepository.class);
+        KnowledgeDocumentRepository knowledgeDocumentRepository = mock(KnowledgeDocumentRepository.class);
+        StorageService storageService = mock(StorageService.class);
+        DocumentSearchService documentSearchService = mock(DocumentSearchService.class);
+        AsyncKnowledgeBaseService asyncKnowledgeBaseService = mock(AsyncKnowledgeBaseService.class);
+        when(knowledgeBaseRepository.findById("kb-1")).thenReturn(Optional.of(knowledgeBase()));
+        when(knowledgeDocumentRepository.findByKbIdAndFileHash(eq("kb-1"), any())).thenReturn(Optional.empty());
+        when(knowledgeDocumentRepository.save(any(KnowledgeDocument.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(storageService.storeDocument(eq("kb-1"), any(), eq("report.pdf"), any())).thenReturn("/tmp/report.pdf");
+
         KnowledgeBaseService knowledgeBaseService = new KnowledgeBaseService(
-                knowledgeBaseRepository(true),
-                knowledgeDocumentRepository(Optional.empty(), savedDocuments),
-                documentSearchService
+                knowledgeBaseRepository,
+                knowledgeDocumentRepository,
+                storageService,
+                documentSearchService,
+                provider(asyncKnowledgeBaseService)
         );
 
         MockMultipartFile file = new MockMultipartFile(
@@ -44,41 +52,36 @@ class KnowledgeBaseServiceTest {
                 "same-content".getBytes(StandardCharsets.UTF_8)
         );
 
-        UploadDocumentResponse response = knowledgeBaseService.uploadDocument("kb-1", file);
-
-        assertThat(savedDocuments).hasSize(1);
-        KnowledgeDocument savedDocument = savedDocuments.get(0);
+        var response = knowledgeBaseService.uploadDocument("kb-1", file, TEST_USER);
 
         assertThat(response.duplicate()).isFalse();
-        assertThat(response.status()).isEqualTo("READY");
-        assertThat(response.chunksCount()).isEqualTo(6);
-        assertThat(savedDocument.getKbId()).isEqualTo("kb-1");
-        assertThat(savedDocument.getFilename()).isEqualTo("report.pdf");
-        assertThat(savedDocument.getFileHash()).isEqualTo(md5("same-content"));
-        assertThat(savedDocument.getStatus()).isEqualTo(KnowledgeDocumentStatus.READY);
-        assertThat(savedDocument.getChunkCount()).isEqualTo(6);
+        assertThat(response.status()).isEqualTo("UPLOADED");
+        assertThat(response.message()).contains("后台开始解析与索引");
+        verify(knowledgeDocumentRepository).save(any(KnowledgeDocument.class));
+        verify(asyncKnowledgeBaseService).processDocument(response.docId());
     }
 
     @Test
     void shouldReturnExistingDocumentWhenFileHashAlreadyExists() {
-        DocumentSearchService documentSearchService = new DocumentSearchService(new RestTemplate()) {
-            @Override
-            public IngestResult ingestDocument(org.springframework.web.multipart.MultipartFile file, String kbId) {
-                fail("ingestDocument should not be called for duplicate uploads");
-                return null;
-            }
-        };
-
+        KnowledgeBaseRepository knowledgeBaseRepository = mock(KnowledgeBaseRepository.class);
+        KnowledgeDocumentRepository knowledgeDocumentRepository = mock(KnowledgeDocumentRepository.class);
+        StorageService storageService = mock(StorageService.class);
+        DocumentSearchService documentSearchService = mock(DocumentSearchService.class);
+        AsyncKnowledgeBaseService asyncKnowledgeBaseService = mock(AsyncKnowledgeBaseService.class);
         KnowledgeDocument existingDocument = new KnowledgeDocument();
         existingDocument.setId("doc-existing");
         existingDocument.setChunkCount(9);
         existingDocument.setStatus(KnowledgeDocumentStatus.READY);
+        existingDocument.setIndexVersion(3L);
+        when(knowledgeBaseRepository.findById("kb-1")).thenReturn(Optional.of(knowledgeBase()));
+        when(knowledgeDocumentRepository.findByKbIdAndFileHash(eq("kb-1"), any())).thenReturn(Optional.of(existingDocument));
 
-        List<KnowledgeDocument> savedDocuments = new ArrayList<>();
         KnowledgeBaseService knowledgeBaseService = new KnowledgeBaseService(
-                knowledgeBaseRepository(true),
-                knowledgeDocumentRepository(Optional.of(existingDocument), savedDocuments),
-                documentSearchService
+                knowledgeBaseRepository,
+                knowledgeDocumentRepository,
+                storageService,
+                documentSearchService,
+                provider(asyncKnowledgeBaseService)
         );
 
         MockMultipartFile file = new MockMultipartFile(
@@ -88,53 +91,55 @@ class KnowledgeBaseServiceTest {
                 "same-content".getBytes(StandardCharsets.UTF_8)
         );
 
-        UploadDocumentResponse response = knowledgeBaseService.uploadDocument("kb-1", file);
+        var response = knowledgeBaseService.uploadDocument("kb-1", file, TEST_USER);
 
         assertThat(response.docId()).isEqualTo("doc-existing");
         assertThat(response.status()).isEqualTo("READY");
         assertThat(response.chunksCount()).isEqualTo(9);
         assertThat(response.duplicate()).isTrue();
-        assertThat(savedDocuments).isEmpty();
+        verify(storageService, never()).storeDocument(any(), any(), any(), any());
+        verify(asyncKnowledgeBaseService, never()).processDocument(any());
     }
 
-    private KnowledgeBaseRepository knowledgeBaseRepository(boolean exists) {
-        return (KnowledgeBaseRepository) Proxy.newProxyInstance(
-                KnowledgeBaseRepository.class.getClassLoader(),
-                new Class<?>[]{KnowledgeBaseRepository.class},
-                (proxy, method, args) -> switch (method.getName()) {
-                    case "existsById" -> exists;
-                    case "save" -> args[0];
-                    case "toString" -> "KnowledgeBaseRepositoryStub";
-                    case "hashCode" -> System.identityHashCode(proxy);
-                    case "equals" -> proxy == args[0];
-                    default -> throw new UnsupportedOperationException("Unsupported method: " + method.getName());
-                }
-        );
+    private KnowledgeBase knowledgeBase() {
+        KnowledgeBase knowledgeBase = new KnowledgeBase();
+        knowledgeBase.setId("kb-1");
+        knowledgeBase.setUserId(TEST_USER.userId());
+        knowledgeBase.setName("KB");
+        return knowledgeBase;
     }
 
-    private KnowledgeDocumentRepository knowledgeDocumentRepository(
-            Optional<KnowledgeDocument> existingDocument,
-            List<KnowledgeDocument> savedDocuments
-    ) {
-        return (KnowledgeDocumentRepository) Proxy.newProxyInstance(
-                KnowledgeDocumentRepository.class.getClassLoader(),
-                new Class<?>[]{KnowledgeDocumentRepository.class},
-                (proxy, method, args) -> switch (method.getName()) {
-                    case "findByFileHash" -> existingDocument;
-                    case "save" -> {
-                        KnowledgeDocument document = (KnowledgeDocument) args[0];
-                        savedDocuments.add(document);
-                        yield document;
-                    }
-                    case "toString" -> "KnowledgeDocumentRepositoryStub";
-                    case "hashCode" -> System.identityHashCode(proxy);
-                    case "equals" -> proxy == args[0];
-                    default -> throw new UnsupportedOperationException("Unsupported method: " + method.getName());
-                }
-        );
-    }
+    private ObjectProvider<AsyncKnowledgeBaseService> provider(AsyncKnowledgeBaseService service) {
+        return new ObjectProvider<>() {
+            @Override
+            public AsyncKnowledgeBaseService getObject(Object... args) {
+                return service;
+            }
 
-    private String md5(String value) {
-        return DigestUtils.md5DigestAsHex(value.getBytes(StandardCharsets.UTF_8));
+            @Override
+            public AsyncKnowledgeBaseService getObject() {
+                return service;
+            }
+
+            @Override
+            public AsyncKnowledgeBaseService getIfAvailable() {
+                return service;
+            }
+
+            @Override
+            public AsyncKnowledgeBaseService getIfUnique() {
+                return service;
+            }
+
+            @Override
+            public java.util.stream.Stream<AsyncKnowledgeBaseService> stream() {
+                return java.util.stream.Stream.of(service);
+            }
+
+            @Override
+            public java.util.stream.Stream<AsyncKnowledgeBaseService> orderedStream() {
+                return stream();
+            }
+        };
     }
 }

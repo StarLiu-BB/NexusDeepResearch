@@ -1,165 +1,122 @@
 package com.nexus.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-import com.nexus.agent.OrchestratorAgent;
+import com.nexus.auth.AuthenticatedUser;
+import com.nexus.entity.KnowledgeBase;
 import com.nexus.entity.ResearchTask;
 import com.nexus.entity.ResearchTaskStatus;
+import com.nexus.entity.TaskEventType;
+import com.nexus.entity.UserRole;
 import com.nexus.repository.KnowledgeBaseRepository;
 import com.nexus.repository.ResearchTaskRepository;
-import java.lang.reflect.Proxy;
-import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 
 class ResearchTaskServiceTest {
 
+    private static final AuthenticatedUser TEST_USER = new AuthenticatedUser("user-1", "user1", "User One", UserRole.USER);
+
     @Test
     void shouldCreatePendingTaskAndDispatchAsyncExecution() {
-        Map<String, ResearchTask> store = new LinkedHashMap<>();
-        AtomicReference<String> dispatchedTaskId = new AtomicReference<>();
-        ResearchTaskService[] holder = new ResearchTaskService[1];
+        ResearchTaskRepository researchTaskRepository = mock(ResearchTaskRepository.class);
+        KnowledgeBaseRepository knowledgeBaseRepository = mock(KnowledgeBaseRepository.class);
+        TaskEventService taskEventService = mock(TaskEventService.class);
+        AsyncResearchService asyncResearchService = mock(AsyncResearchService.class);
+        when(researchTaskRepository.save(any(ResearchTask.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(taskEventService.record(any(), eq(TaskEventType.PROGRESS), any(), any())).thenReturn(null);
+        when(knowledgeBaseRepository.findById("kb-1")).thenReturn(Optional.of(knowledgeBase()));
 
         ResearchTaskService service = new ResearchTaskService(
-                researchTaskRepository(store),
-                knowledgeBaseRepository(true),
-                (sessionId, topic, kbId) -> "unused",
-                new SseEmitterService(),
-                objectProvider(() -> holder[0])
-        ) {
-            @Override
-            public void executeResearch(String taskId) {
-                dispatchedTaskId.set(taskId);
-            }
-        };
-        holder[0] = service;
+                researchTaskRepository,
+                knowledgeBaseRepository,
+                taskEventService,
+                provider(asyncResearchService)
+        );
 
-        ResearchTask task = service.createTask("AI market research", "kb-1", "user-1");
+        ResearchTask task = service.createTask("AI market research", "kb-1", TEST_USER);
 
         assertThat(task.getId()).isNotBlank();
         assertThat(task.getStatus()).isEqualTo(ResearchTaskStatus.PENDING);
         assertThat(task.getKbId()).isEqualTo("kb-1");
-        assertThat(task.getUserId()).isEqualTo("user-1");
-        assertThat(store).containsKey(task.getId());
-        assertThat(dispatchedTaskId.get()).isEqualTo(task.getId());
+        assertThat(task.getUserId()).isEqualTo(TEST_USER.userId());
+        verify(researchTaskRepository).save(task);
+        verify(asyncResearchService).executeResearch(task.getId());
     }
 
     @Test
-    void shouldExecuteResearchAndPersistMarkdownReport() {
-        Map<String, ResearchTask> store = new LinkedHashMap<>();
-        ResearchTask task = new ResearchTask();
-        task.setId("task-1");
-        task.setTopic("AI in healthcare");
-        task.setStatus(ResearchTaskStatus.PENDING);
-        task.setCreatedAt(LocalDateTime.now());
-        task.setUpdatedAt(LocalDateTime.now());
-        store.put(task.getId(), task);
+    void shouldRetryFailedTaskAndDispatchAsyncExecution() {
+        ResearchTaskRepository researchTaskRepository = mock(ResearchTaskRepository.class);
+        KnowledgeBaseRepository knowledgeBaseRepository = mock(KnowledgeBaseRepository.class);
+        TaskEventService taskEventService = mock(TaskEventService.class);
+        AsyncResearchService asyncResearchService = mock(AsyncResearchService.class);
+        ResearchTask existing = new ResearchTask();
+        existing.setId("task-1");
+        existing.setTopic("AI in healthcare");
+        existing.setUserId(TEST_USER.userId());
+        existing.setStatus(ResearchTaskStatus.FAILED);
+        existing.setRetryCount(1);
+        when(researchTaskRepository.findById("task-1")).thenReturn(Optional.of(existing));
+        when(researchTaskRepository.save(any(ResearchTask.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(taskEventService.record(any(), eq(TaskEventType.PROGRESS), any(), any())).thenReturn(null);
 
-        AtomicBoolean completed = new AtomicBoolean(false);
         ResearchTaskService service = new ResearchTaskService(
-                researchTaskRepository(store),
-                knowledgeBaseRepository(true),
-                (sessionId, topic, kbId) -> """
-                        ## 执行摘要
-                        测试报告
-                        """,
-                new SseEmitterService() {
-                    @Override
-                    public void completeEmitter(String taskId) {
-                        completed.set(true);
-                    }
-                },
-                objectProvider(() -> null)
+                researchTaskRepository,
+                knowledgeBaseRepository,
+                taskEventService,
+                provider(asyncResearchService)
         );
 
-        service.executeResearch("task-1");
+        ResearchTask task = service.retryTask("task-1", TEST_USER);
 
-        ResearchTask updatedTask = store.get("task-1");
-        assertThat(updatedTask.getStatus()).isEqualTo(ResearchTaskStatus.COMPLETED);
-        assertThat(updatedTask.getReport()).contains("## 执行摘要");
-        assertThat(completed.get()).isTrue();
+        assertThat(task.getStatus()).isEqualTo(ResearchTaskStatus.RETRYING);
+        assertThat(task.getRetryCount()).isEqualTo(2);
+        assertThat(task.getTraceId()).isNotBlank();
+        verify(asyncResearchService).executeResearch("task-1");
     }
 
-    private ResearchTaskRepository researchTaskRepository(Map<String, ResearchTask> store) {
-        return (ResearchTaskRepository) Proxy.newProxyInstance(
-                ResearchTaskRepository.class.getClassLoader(),
-                new Class<?>[]{ResearchTaskRepository.class},
-                (proxy, method, args) -> switch (method.getName()) {
-                    case "save" -> {
-                        ResearchTask task = (ResearchTask) args[0];
-                        store.put(task.getId(), task);
-                        yield task;
-                    }
-                    case "findById" -> Optional.ofNullable(store.get(args[0]));
-                    case "findAll" -> {
-                        if (args.length == 1 && args[0] instanceof Pageable) {
-                            yield new PageImpl<>(store.values().stream().toList(), (Pageable) args[0], store.size());
-                        }
-                        yield store.values().stream().toList();
-                    }
-                    case "count" -> (long) store.size();
-                    case "existsById" -> store.containsKey(args[0]);
-                    case "toString" -> "ResearchTaskRepositoryStub";
-                    case "hashCode" -> System.identityHashCode(proxy);
-                    case "equals" -> proxy == args[0];
-                    default -> throw new UnsupportedOperationException("Unsupported method: " + method.getName());
-                }
-        );
+    private KnowledgeBase knowledgeBase() {
+        KnowledgeBase knowledgeBase = new KnowledgeBase();
+        knowledgeBase.setId("kb-1");
+        knowledgeBase.setUserId(TEST_USER.userId());
+        return knowledgeBase;
     }
 
-    private KnowledgeBaseRepository knowledgeBaseRepository(boolean exists) {
-        return (KnowledgeBaseRepository) Proxy.newProxyInstance(
-                KnowledgeBaseRepository.class.getClassLoader(),
-                new Class<?>[]{KnowledgeBaseRepository.class},
-                (proxy, method, args) -> switch (method.getName()) {
-                    case "existsById" -> exists;
-                    case "toString" -> "KnowledgeBaseRepositoryStub";
-                    case "hashCode" -> System.identityHashCode(proxy);
-                    case "equals" -> proxy == args[0];
-                    default -> throw new UnsupportedOperationException("Unsupported method: " + method.getName());
-                }
-        );
-    }
-
-    private ObjectProvider<ResearchTaskService> objectProvider(java.util.function.Supplier<ResearchTaskService> supplier) {
+    private ObjectProvider<AsyncResearchService> provider(AsyncResearchService service) {
         return new ObjectProvider<>() {
             @Override
-            public ResearchTaskService getObject(Object... args) {
-                return supplier.get();
+            public AsyncResearchService getObject(Object... args) {
+                return service;
             }
 
             @Override
-            public ResearchTaskService getIfAvailable() {
-                return supplier.get();
+            public AsyncResearchService getObject() {
+                return service;
             }
 
             @Override
-            public ResearchTaskService getIfUnique() {
-                return supplier.get();
+            public AsyncResearchService getIfAvailable() {
+                return service;
             }
 
             @Override
-            public ResearchTaskService getObject() {
-                return supplier.get();
+            public AsyncResearchService getIfUnique() {
+                return service;
             }
 
             @Override
-            public Stream<ResearchTaskService> stream() {
-                ResearchTaskService service = supplier.get();
-                return service == null ? Stream.empty() : Stream.of(service);
+            public java.util.stream.Stream<AsyncResearchService> stream() {
+                return java.util.stream.Stream.of(service);
             }
 
             @Override
-            public Stream<ResearchTaskService> orderedStream() {
+            public java.util.stream.Stream<AsyncResearchService> orderedStream() {
                 return stream();
             }
         };
